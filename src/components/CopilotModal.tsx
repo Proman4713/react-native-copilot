@@ -156,7 +156,6 @@ export const CopilotModal = forwardRef<CopilotModalHandle, Props>(
         const arrow: ViewStyle = {};
 
         arrow.position = "absolute";
-        
         if (verticalPosition === "bottom") {
           tooltip.top = rect.y + rect.height + margin;
           arrow.borderBottomColor = arrowColor;
