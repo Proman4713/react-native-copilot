@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useRef } from "react";
-import { type NativeMethods } from "react-native";
+import React, { useCallback, useEffect, useMemo, useRef } from "react";
+import { LayoutChangeEvent, LayoutRectangle, type NativeMethods } from "react-native";
 
 import { useCopilot } from "../contexts/CopilotProvider";
 
@@ -9,6 +9,7 @@ interface Props {
   text: string;
   children: React.ReactElement<any>;
   active?: boolean;
+  onTargetLayout?: (layout: LayoutRectangle) => void;
 }
 
 export const CopilotStep = ({
@@ -17,6 +18,7 @@ export const CopilotStep = ({
   text,
   children,
   active = true,
+  onTargetLayout = () => {}
 }: Props) => {
   const registeredName = useRef<string | null>(null);
   const { registerStep, unregisterStep } = useCopilot();
@@ -76,12 +78,19 @@ export const CopilotStep = ({
     }
   }, [name, unregisterStep, active]);
 
+  const targetLayoutHandler = useCallback((event: LayoutChangeEvent) => {
+    const { layout } = event.nativeEvent;
+    if (layout.width > 0 && layout.height > 0) {
+      onTargetLayout?.(layout);
+    }
+  }, [onTargetLayout])
+
   const copilotProps = useMemo(
     () => ({
       ref: wrapperRef,
-      onLayout: () => {}, // Android hack
+      onLayout: targetLayoutHandler, // Android hack
     }),
-    []
+    [targetLayoutHandler]
   );
 
   return React.cloneElement(children, { copilot: copilotProps });

@@ -1,9 +1,9 @@
 import React, { type FunctionComponent } from "react";
-import { type NativeMethods } from "react-native/types";
+import { LayoutChangeEvent, type NativeMethods } from "react-native/types";
 
 interface CopilotType {
   ref?: React.RefObject<NativeMethods>;
-  onLayout?: () => void;
+  onLayout?: (event: LayoutChangeEvent) => void;
 }
 
 export function walkthroughable<P = any>(
